@@ -1,13 +1,22 @@
 import pytesseract
 import re
 import platform
+import shutil
 from PIL import Image
 
-# Automatically switch Tesseract paths based on your computer vs. the Cloud
+# --- SMART TESSERACT PATH DETECTION ---
 if platform.system() == "Windows":
+    # Your local Windows path
     pytesseract.pytesseract.tesseract_cmd = r'C:\Users\lenovo\OneDrive\Desktop\tesseract\tesseract.exe'
 else:
-    pytesseract.pytesseract.tesseract_cmd = '/usr/bin/tesseract'
+    # Cloud/Linux path detection
+    # This automatically finds where the Streamlit Linux server installed Tesseract
+    tesseract_path = shutil.which('tesseract')
+    if tesseract_path:
+        pytesseract.pytesseract.tesseract_cmd = tesseract_path
+    else:
+        # Failsafe fallback
+        pytesseract.pytesseract.tesseract_cmd = '/usr/bin/tesseract'
 
 def extract_cbc_data(image_file):
     img = Image.open(image_file)
